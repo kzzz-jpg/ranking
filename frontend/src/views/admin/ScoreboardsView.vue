@@ -123,10 +123,13 @@ function typeLabel(t: string) {
 </script>
 
 <template>
-  <div>
-    <h1>記分板</h1>
+  <div class="admin-page">
+    <div class="admin-heading">
+      <p class="page-kicker">封存管理</p>
+      <h1>記分板</h1>
+    </div>
 
-    <section class="panel">
+    <section class="panel form-panel">
       <h2>上傳 CMS dump（zip）</h2>
       <p class="muted" style="margin-top: -6px">把 <code>ranking/</code> 整包壓成 zip 上傳。Config.js 會自動修補。</p>
       <div class="row">
@@ -154,7 +157,7 @@ function typeLabel(t: string) {
       <p v-if="upMsg" class="notice">{{ upMsg }}</p>
     </section>
 
-    <section v-if="editing" class="panel">
+    <section v-if="editing" class="panel form-panel">
       <h2>編輯：{{ editing.title }}</h2>
       <div class="row">
         <label class="field" style="flex: 2">
@@ -192,7 +195,8 @@ function typeLabel(t: string) {
 
     <p v-if="loading" class="muted">載入中…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
-    <table v-else class="grid">
+    <div v-else class="table-wrap">
+      <table class="grid">
       <thead>
         <tr>
           <th style="width: 70px">年份</th>
@@ -218,6 +222,20 @@ function typeLabel(t: string) {
           </td>
         </tr>
       </tbody>
-    </table>
+      </table>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.admin-heading {
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.form-panel {
+  border-top: 2px solid var(--border-strong);
+}
+.table-wrap {
+  overflow-x: auto;
+}
+</style>

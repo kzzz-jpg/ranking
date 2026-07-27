@@ -46,6 +46,9 @@ func (s *Server) Build() *gin.Engine {
 		api.GET("/scoreboards/:slug/scoreboard-data", s.getScoreboardData)
 	}
 
+	// SEO: dynamic sitemap listing every published scoreboard.
+	r.GET("/sitemap.xml", s.sitemap)
+
 	// CMS static file tree.
 	s.sb.RegisterRaw(r.Group("/raw"))
 

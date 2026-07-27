@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { setSeo, setNoIndex } from '../utils/seo'
 
 const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: () => import('../views/HomeView.vue') },
@@ -32,6 +33,16 @@ router.beforeEach(async (to) => {
   }
   if (to.meta.auth && !auth.isLoggedIn) {
     return { name: 'admin-login', query: { next: to.fullPath } }
+  }
+})
+
+// SEO: admin pages are noindex; everything else defaults to indexable.
+// Per-page title/description are refined inside the view components.
+router.afterEach((to) => {
+  if (to.path.startsWith('/admin')) {
+    setNoIndex()
+  } else if (to.name === 'home') {
+    setSeo()
   }
 })
 

@@ -35,31 +35,36 @@ function fmt(t?: string) {
 
 <template>
   <div>
-    <h1>抓取任務</h1>
+    <div class="admin-heading">
+      <p class="page-kicker">任務紀錄</p>
+      <h1>抓取任務</h1>
+    </div>
     <p v-if="error" class="error">{{ error }}</p>
-    <table class="grid">
-      <thead>
-        <tr>
-          <th style="width: 60px">#</th>
-          <th style="width: 80px">類型</th>
-          <th>來源</th>
-          <th style="width: 100px">狀態</th>
-          <th style="width: 160px">建立時間</th>
-          <th style="width: 80px"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="j in items" :key="j.id">
-          <td class="numeric">{{ j.id }}</td>
-          <td><span class="tag">{{ j.type === 'domjudge' ? 'DOMjudge' : 'CMS' }}</span></td>
-          <td class="muted" style="word-break: break-all">{{ j.source_url }}</td>
-          <td><span class="tag" :class="statusClass(j.status)">{{ j.status }}</span></td>
-          <td class="muted">{{ fmt(j.created_at) }}</td>
-          <td><button class="link" @click="open(j)">log</button></td>
-        </tr>
-        <tr v-if="!items.length"><td colspan="6" class="muted">尚無任務。</td></tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th style="width: 60px">#</th>
+            <th style="width: 80px">類型</th>
+            <th>來源</th>
+            <th style="width: 100px">狀態</th>
+            <th style="width: 160px">建立時間</th>
+            <th style="width: 80px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="j in items" :key="j.id">
+            <td class="numeric">{{ j.id }}</td>
+            <td><span class="tag">{{ j.type === 'domjudge' ? 'DOMjudge' : 'CMS' }}</span></td>
+            <td class="muted" style="word-break: break-all">{{ j.source_url }}</td>
+            <td><span class="tag" :class="statusClass(j.status)">{{ j.status }}</span></td>
+            <td class="muted">{{ fmt(j.created_at) }}</td>
+            <td><button class="link" @click="open(j)">log</button></td>
+          </tr>
+          <tr v-if="!items.length"><td colspan="6" class="muted">尚無任務。</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <section v-if="selected" class="panel">
       <h2>任務 #{{ selected.id }}</h2>
@@ -73,13 +78,20 @@ function fmt(t?: string) {
 </template>
 
 <style scoped>
+.admin-heading {
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.table-wrap {
+  overflow-x: auto;
+}
 .log {
   max-height: 360px;
   overflow: auto;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
+  background: #20252b;
+  color: #f4f6f8;
+  border: 1px solid #20252b;
+  padding: 12px 14px;
   font-family: var(--font-mono);
   font-size: 0.82rem;
   white-space: pre-wrap;

@@ -142,9 +142,12 @@ function fmt(t?: string) {
 
 <template>
   <div>
-    <h1>來源</h1>
+    <div class="admin-heading">
+      <p class="page-kicker">來源管理</p>
+      <h1>來源</h1>
+    </div>
 
-    <section class="panel">
+    <section class="panel form-panel">
       <h2>新增來源</h2>
       <div class="row" style="margin-bottom: 8px">
         <label class="tag-radio"><input type="radio" value="cms" v-model="fType" /> CMS Ranking</label>
@@ -180,7 +183,7 @@ function fmt(t?: string) {
         </div>
       </template>
 
-      <div class="row">
+      <div class="row create-row">
         <label class="field" style="flex: 1">
           <span>預設比賽名稱</span>
           <input v-model="fTitle" type="text" />
@@ -189,7 +192,7 @@ function fmt(t?: string) {
           <span>預設分類</span>
           <input v-model="fCat" type="text" />
         </label>
-        <button class="primary" :disabled="!createValid" @click="create" style="align-self: flex-end">
+        <button class="primary" :disabled="!createValid" @click="create">
           新增
         </button>
       </div>
@@ -197,14 +200,15 @@ function fmt(t?: string) {
     </section>
 
     <p v-if="error" class="error">{{ error }}</p>
-    <table class="grid">
+    <div class="table-wrap">
+      <table class="grid">
       <thead>
         <tr>
           <th style="width: 60px">類型</th>
           <th>端點</th>
           <th>預設名稱 / 分類</th>
           <th style="width: 180px">上次抓取</th>
-          <th style="width: 130px"></th>
+          <th style="width: 150px"></th>
         </tr>
       </thead>
       <tbody>
@@ -217,17 +221,20 @@ function fmt(t?: string) {
           </td>
           <td class="muted">{{ fmt(s.last_fetched_at) }}</td>
           <td>
+            <div class="source-actions">
             <button class="link" @click="openFetch(s)">抓取</button>
             <button class="link danger" @click="del(s)">刪除</button>
+            </div>
           </td>
         </tr>
         <tr v-if="!items.length">
           <td colspan="5" class="muted">尚無來源。</td>
         </tr>
       </tbody>
-    </table>
+      </table>
+    </div>
 
-    <section v-if="fetchSrc" class="panel">
+    <section v-if="fetchSrc" class="panel form-panel fetch-panel">
       <h2>從來源 #{{ fetchSrc.id }} 抓取</h2>
       <p class="muted" style="margin-top: -6px">{{ desc(fetchSrc) }}</p>
       <div class="row">
@@ -264,18 +271,43 @@ function fmt(t?: string) {
 </template>
 
 <style scoped>
+.admin-heading {
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.form-panel {
+  border-top: 2px solid var(--border-strong);
+}
+.fetch-panel {
+  margin-top: 18px;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.create-row {
+  align-items: flex-end;
+}
+.create-row .field {
+  margin-bottom: 0;
+}
+.source-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
 .tag-radio {
   display: inline-flex;
   gap: 6px;
   align-items: center;
   color: var(--text);
+  margin-right: 12px;
 }
 .log {
   max-height: 240px;
   overflow: auto;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
   padding: 10px 12px;
   font-family: var(--font-mono);
   font-size: 0.82rem;
