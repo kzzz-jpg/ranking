@@ -54,9 +54,8 @@ function typeLabel(t: string) {
         <h1>Kzzz Rank</h1>
         <p class="lead">歷年競程比賽記分板</p>
         <p class="source-note">
-          部分記分板資料取自
-          <a href="https://github.com/sorahisa-rank/sorahisa-rank.github.io" target="_blank" rel="noopener">sorahisa-rank</a>
-          的公開封存。
+          部分記分板取自
+          <a href="https://github.com/sorahisa-rank/sorahisa-rank.github.io" target="_blank" rel="noopener">sorahisa-rank</a>。
         </p>
       </div>
       <div class="archive-meta">

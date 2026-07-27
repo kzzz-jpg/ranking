@@ -80,8 +80,8 @@ a {
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition:
-    color 120ms ease,
-    text-decoration-color 120ms ease;
+    color 160ms ease,
+    text-decoration-color 160ms ease;
 }
 a:hover {
   color: var(--accent);
@@ -164,10 +164,10 @@ button,
   line-height: 1.25;
   box-shadow: none;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    opacity 120ms ease;
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
 }
 button:hover,
 .btn:hover {
@@ -231,9 +231,9 @@ textarea {
   background: var(--surface);
   color: var(--text);
   transition:
-    border-color 120ms ease,
-    outline-color 120ms ease,
-    background-color 120ms ease;
+    border-color 160ms ease,
+    outline-color 160ms ease,
+    background-color 160ms ease;
 }
 input:focus,
 select:focus,
@@ -322,9 +322,9 @@ table.grid tbody tr:hover td {
   background: var(--surface-2);
   white-space: nowrap;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease;
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

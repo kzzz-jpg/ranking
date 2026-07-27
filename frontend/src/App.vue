@@ -26,13 +26,17 @@ onMounted(() => auth.check())
 .page-enter-active,
 .page-leave-active {
   transition:
-    opacity 150ms ease,
-    transform 150ms ease;
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.page-enter-active {
+  transition-duration: 220ms;
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(6px);
 }
 
 .page-leave-to {

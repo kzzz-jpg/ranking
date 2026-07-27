@@ -3,8 +3,7 @@
 // Googlebot renders JS, so updating these at runtime is picked up on crawl.
 
 const SITE_NAME = 'Kzzz Rank'
-const DEFAULT_DESCRIPTION =
-  '歷年競程比賽記分板封存 — CMS / DOMjudge 排名、成績與隊伍資料的可瀏覽歸檔。'
+const DEFAULT_DESCRIPTION = '歷年競程比賽的記分板，CMS 與 DOMjudge 的排名和成績。'
 
 function upsertMeta(selector: string, attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(selector)

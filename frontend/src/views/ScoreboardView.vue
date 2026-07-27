@@ -27,10 +27,10 @@ watch(
   (s) => {
     if (!s) return
     const typeLabel = s.type === 'domjudge' ? 'DOMjudge' : 'CMS'
-    const parts = [s.title, s.year ? String(s.year) : '', typeLabel, '記分板'].filter(Boolean)
+    const year = s.year ? ` ${s.year}` : ''
     setSeo({
       title: s.title,
-      description: `${parts.join(' · ')} — ${typeLabel} 排名、成績與隊伍資料封存。`,
+      description: `${s.title}${year}的記分板，${typeLabel} 排名與成績。`,
       type: 'article',
     })
   },
