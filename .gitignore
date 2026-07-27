@@ -1,0 +1,29 @@
+# data & runtime
+/data
+/backend/data
+*.log
+
+# frontend
+/frontend/node_modules
+/frontend/dist
+
+# env / secrets
+.env
+*.env.local
+
+# binaries
+/cmsrank
+/backend/cmsrank
+
+# deploy: keep config.sh out of git (config.sh.example is tracked)
+deploy/config.sh
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# stray tmp
+*.tmp

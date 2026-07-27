@@ -1,0 +1,29 @@
+[Unit]
+Description=CMS / DOMjudge scoreboard archive
+Documentation=file:///opt/cmsrank/README
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cmsrank
+Group=cmsrank
+WorkingDirectory=/opt/cmsrank/current
+Environment=DEV=0
+Environment=FRONTEND_DIST=/opt/cmsrank/current/dist
+Environment=DATA_DIR=/opt/cmsrank/data
+EnvironmentFile=/etc/cmsrank.env
+ExecStart=/opt/cmsrank/current/cmsrank
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/cmsrank/data
+
+[Install]
+WantedBy=multi-user.target

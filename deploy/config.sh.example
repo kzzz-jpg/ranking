@@ -1,0 +1,14 @@
+# Copy this file to deploy/config.sh and edit. It is gitignored.
+# deploy.sh sources it so you don't have to pass the target on the CLI.
+
+# Where to deploy: ssh user@host  (e.g. ubuntu@203.0.113.10)
+VPS_TARGET="ubuntu@203.0.113.10"
+
+# Optional overrides (defaults shown):
+# SSH_PORT="22"
+# GOARCH="amd64"        # use arm64 for ARM VPS
+# REMOTE_DIR="/opt/cmsrank"
+# SERVICE="cmsrank"
+# KEEP="3"
+# APP_USER="cmsrank"
+# APP_PORT="8080"       # must match ADDR in /etc/cmsrank.env on the VPS; change if 8080 is taken
