@@ -11,10 +11,13 @@ import (
 	"cmsrank/internal/store"
 )
 
-// externalURL returns the absolute base URL for sitemap entries, preferring the
-// X-Forwarded-Proto header (set by Cloudflare Tunnel / reverse proxies) and the
-// request Host, so entries match what users actually visit.
-func externalURL(c *gin.Context) string {
+// baseURL returns the absolute base URL for sitemap entries. A configured
+// BASE_URL is preferred (immune to Host header injection); otherwise the
+// request scheme/host is used as a fallback for dev/self-hosted setups.
+func (s *Server) baseURL(c *gin.Context) string {
+	if s.cfg.BaseURL != "" {
+		return s.cfg.BaseURL
+	}
 	scheme := c.GetHeader("X-Forwarded-Proto")
 	if scheme == "" {
 		scheme = "https"
@@ -30,7 +33,7 @@ func externalURL(c *gin.Context) string {
 // search engines can discover each /s/<slug> page even though the SPA renders
 // client-side.
 func (s *Server) sitemap(c *gin.Context) {
-	base := strings.TrimRight(externalURL(c), "/")
+	base := strings.TrimRight(s.baseURL(c), "/")
 	lastmod := time.Now().UTC().Format("2006-01-02")
 
 	var b strings.Builder

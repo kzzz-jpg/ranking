@@ -1,7 +1,6 @@
 package dump
 
 import (
-	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"cmsrank/internal/netutil"
 	"cmsrank/internal/scoreboard"
 )
 
@@ -20,15 +20,16 @@ type CMSDumper struct {
 	client *http.Client
 }
 
-// NewCMSDumper builds a dumper with TLS verification disabled (CMS ranking
-// endpoints are frequently self-signed) and a generous timeout.
-func NewCMSDumper() *CMSDumper {
-	return &CMSDumper{client: &http.Client{
-		Timeout: 60 * time.Second,
-		Transport: &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-		},
-	}}
+// NewCMSDumper builds a dumper. TLS verification is on by default; set
+// insecureTLS to accommodate self-signed CMS endpoints. The dialer blocks
+// loopback, link-local (cloud metadata) and private IP ranges unless
+// allowPrivate is set.
+func NewCMSDumper(insecureTLS, allowPrivate bool) *CMSDumper {
+	return &CMSDumper{client: netutil.NewClient(netutil.Options{
+		Timeout:      60 * time.Second,
+		InsecureTLS:  insecureTLS,
+		AllowPrivate: allowPrivate,
+	})}
 }
 
 // Run fetches the full ranking tree from baseURL into destDir and patches
@@ -226,5 +227,9 @@ func joinURL(baseURL, rel string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return base.ResolveReference(ref).String(), nil
+	resolved := base.ResolveReference(ref)
+	if err := netutil.CheckURL(resolved); err != nil {
+		return "", err
+	}
+	return resolved.String(), nil
 }

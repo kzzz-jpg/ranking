@@ -8,19 +8,19 @@ import (
 
 // Source is a configured judge endpoint that dump jobs can be run against.
 type Source struct {
-	ID               int64
-	Type             string // "cms" | "domjudge"
-	URL              string // CMS base URL
-	DJAPIBase        string
-	DJContestID      string
-	DJAPIUser        string
-	DJAPISecret      string // encrypted ciphertext
-	DefaultTitle     string
-	DefaultCategory  string
-	LastFetchedAt    time.Time
-	CreatedAt        time.Time
-	UpdatedAt        time.Time
-	hasLastFetched   bool
+	ID              int64
+	Type            string // "cms" | "domjudge"
+	URL             string // CMS base URL
+	DJAPIBase       string
+	DJContestID     string
+	DJAPIUser       string
+	DJAPISecret     string // encrypted ciphertext
+	DefaultTitle    string
+	DefaultCategory string
+	LastFetchedAt   time.Time
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+	hasLastFetched  bool
 }
 
 // HasLastFetched reports whether LastFetchedAt was set.
@@ -123,6 +123,15 @@ WHERE id=$9`,
 // DeleteSource removes a source.
 func DeleteSource(ctx context.Context, db *sql.DB, id int64) error {
 	_, err := db.ExecContext(ctx, `DELETE FROM sources WHERE id=$1`, id)
+	return err
+}
+
+// UpdateSourceSecret overwrites only the encrypted API secret (used for lazy
+// key-rotation re-encryption without touching the other source fields).
+func UpdateSourceSecret(ctx context.Context, db *sql.DB, id int64, secret string) error {
+	_, err := db.ExecContext(ctx,
+		`UPDATE sources SET dj_api_secret=$1, updated_at=now() WHERE id=$2`,
+		nullable(secret), id)
 	return err
 }
 

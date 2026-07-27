@@ -37,7 +37,11 @@ watch(
   { immediate: true },
 )
 
-const rawURL = computed(() => `/raw/${props.slug}/`)
+// Archived CMS trees are served from a separate raw subdomain (VITE_RAW_ORIGIN)
+// so third-party dump scripts cannot reach the admin API/cookies on the main
+// origin. Falls back to the same-origin /raw path in dev.
+const rawOrigin = import.meta.env.VITE_RAW_ORIGIN || ''
+const rawURL = computed(() => `${rawOrigin}/raw/${props.slug}/`)
 </script>
 
 <template>
@@ -61,7 +65,12 @@ const rawURL = computed(() => `/raw/${props.slug}/`)
       </div>
 
       <div v-if="sb.type === 'cms'" class="frame-wrap">
-        <iframe :src="rawURL" title="scoreboard" frameborder="0"></iframe>
+        <iframe
+          :src="rawURL"
+          title="scoreboard"
+          frameborder="0"
+          sandbox="allow-scripts allow-same-origin"
+        ></iframe>
       </div>
 
       <DomjudgeStandings v-else :slug="props.slug" />

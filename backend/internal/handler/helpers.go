@@ -41,7 +41,12 @@ func slugify(in string) string {
 		}
 	}
 	s := strings.Trim(b.String(), "-")
-	return strings.ReplaceAll(s, "--", "-")
+	// Collapse runs of consecutive dashes (three or more separators leave a
+	// double dash after a single ReplaceAll pass); loop until stable.
+	for strings.Contains(s, "--") {
+		s = strings.ReplaceAll(s, "--", "-")
+	}
+	return s
 }
 
 // pathInt64 parses a path parameter as int64, returning 0 on failure.

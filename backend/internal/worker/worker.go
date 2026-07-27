@@ -19,22 +19,23 @@ import (
 
 // Worker executes fetch jobs asynchronously.
 type Worker struct {
-	db        *sql.DB
-	box       *crypto.Box
-	sb        *scoreboard.Service
-	cmsDump   *dump.CMSDumper
-	djDump    *dump.DOMjudgeDumper
-	dataDir   string
+	db      *sql.DB
+	box     *crypto.Box
+	sb      *scoreboard.Service
+	cmsDump *dump.CMSDumper
+	djDump  *dump.DOMjudgeDumper
+	dataDir string
 }
 
-// New creates a Worker.
-func New(db *sql.DB, box *crypto.Box, sb *scoreboard.Service, dataDir string) *Worker {
+// New creates a Worker. insecureTLS disables TLS verification for dump
+// fetches (self-signed judges); allowPrivate permits RFC1918/ULA destinations.
+func New(db *sql.DB, box *crypto.Box, sb *scoreboard.Service, dataDir string, insecureTLS, allowPrivate bool) *Worker {
 	return &Worker{
 		db:      db,
 		box:     box,
 		sb:      sb,
-		cmsDump: dump.NewCMSDumper(),
-		djDump:  dump.NewDOMjudgeDumper(),
+		cmsDump: dump.NewCMSDumper(insecureTLS, allowPrivate),
+		djDump:  dump.NewDOMjudgeDumper(insecureTLS, allowPrivate),
 		dataDir: dataDir,
 	}
 }
@@ -134,6 +135,13 @@ func (w *Worker) resolveDOMjudgeConfig(ctx context.Context, sourceID int64, fall
 				return dump.DOMjudgeConfig{}, err
 			}
 			secret = s
+			// Lazy key migration: re-encrypt legacy (pre-v2) ciphertexts in
+			// place so the store converges on the new KDF over time.
+			if w.box.IsLegacy(src.DJAPISecret) {
+				if re, rerr := w.box.Reencrypt(src.DJAPISecret); rerr == nil {
+					_ = store.UpdateSourceSecret(ctx, w.db, src.ID, re)
+				}
+			}
 		}
 		return dump.DOMjudgeConfig{
 			APIBase:   src.DJAPIBase,

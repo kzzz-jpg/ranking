@@ -16,9 +16,9 @@ import (
 )
 
 const (
-	cookieName   = "cmsrank_token"
-	tokenMaxAge  = 24 * time.Hour
-	contextKey   = "admin_id"
+	cookieName  = "cmsrank_token"
+	tokenMaxAge = 24 * time.Hour
+	contextKey  = "admin_id"
 )
 
 // Service handles authentication: password hashing, JWT issuing, and request
@@ -61,13 +61,19 @@ func (s *Service) Login(c *gin.Context, username, password string) error {
 		return err
 	}
 	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie(cookieName, tok, int(tokenMaxAge.Seconds()), "/", "", false, true)
+	c.SetCookie(cookieName, tok, int(tokenMaxAge.Seconds()), "/", "", isSecureRequest(c), true)
 	return nil
 }
 
 // Logout clears the auth cookie.
 func (s *Service) Logout(c *gin.Context) {
-	c.SetCookie(cookieName, "", -1, "/", "", false, true)
+	c.SetCookie(cookieName, "", -1, "/", "", isSecureRequest(c), true)
+}
+
+// isSecureRequest reports whether the request reached the server over TLS,
+// either directly or via a reverse proxy advertising X-Forwarded-Proto.
+func isSecureRequest(c *gin.Context) bool {
+	return c.Request.TLS != nil || c.GetHeader("X-Forwarded-Proto") == "https"
 }
 
 func (s *Service) issue(adminID int64, username string) (string, error) {

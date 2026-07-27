@@ -38,9 +38,16 @@ func (s *Server) adminUploadZip(c *gin.Context) {
 		return
 	}
 
+	// Bound the upload size to protect against disk exhaustion.
+	maxBytes := s.cfg.UploadMaxBytes
+	if maxBytes <= 0 {
+		maxBytes = 512 * 1024 * 1024
+	}
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBytes)
+
 	file, _, err := c.Request.FormFile("file")
 	if err != nil {
-		jsonErr(c, http.StatusBadRequest, "file required")
+		jsonErr(c, http.StatusBadRequest, "file required or too large")
 		return
 	}
 	defer file.Close()
@@ -53,7 +60,7 @@ func (s *Server) adminUploadZip(c *gin.Context) {
 	}
 	tmpPath := tmp.Name()
 	defer os.Remove(tmpPath)
-	if _, err := io.Copy(tmp, file); err != nil {
+	if _, err := io.Copy(tmp, io.LimitReader(file, maxBytes+1)); err != nil {
 		tmp.Close()
 		jsonErr(c, http.StatusInternalServerError, err.Error())
 		return
@@ -120,7 +127,19 @@ func extractZip(zipPath, dest string) error {
 		return err
 	}
 	defer r.Close()
+
+	const (
+		maxTotalBytes int64 = 2 << 30 // 2 GiB total extracted content
+		maxFileBytes  int64 = 1 << 30 // 1 GiB per entry
+		maxEntries          = 20000
+	)
+	var total int64
+	entries := 0
 	for _, f := range r.File {
+		entries++
+		if entries > maxEntries {
+			return errors.New("zip contains too many entries")
+		}
 		out := filepath.Join(dest, filepath.FromSlash(f.Name))
 		// Guard against zip slip.
 		if !strings.HasPrefix(filepath.Clean(out), filepath.Clean(dest)+string(os.PathSeparator)) &&
@@ -132,6 +151,14 @@ func extractZip(zipPath, dest string) error {
 				return err
 			}
 			continue
+		}
+		// Reject oversized entries up front using the declared uncompressed
+		// size; the LimitReader below is a backstop against a lying header.
+		if int64(f.UncompressedSize64) > maxFileBytes {
+			return errors.New("zip entry exceeds size limit: " + f.Name)
+		}
+		if total+int64(f.UncompressedSize64) > maxTotalBytes {
+			return errors.New("zip extracted content exceeds size limit")
 		}
 		if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
 			return err
@@ -145,13 +172,17 @@ func extractZip(zipPath, dest string) error {
 			rc.Close()
 			return err
 		}
-		if _, err := io.Copy(w, rc); err != nil {
-			rc.Close()
-			w.Close()
-			return err
-		}
+		// Cap per-entry and cumulative extracted size to defeat zip bombs.
+		n, err := io.Copy(w, io.LimitReader(rc, maxFileBytes))
 		rc.Close()
 		w.Close()
+		if err != nil {
+			return err
+		}
+		total += n
+		if total > maxTotalBytes {
+			return errors.New("zip extracted content exceeds size limit")
+		}
 	}
 	return nil
 }

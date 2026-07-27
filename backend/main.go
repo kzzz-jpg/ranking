@@ -47,7 +47,7 @@ func main() {
 	}
 	authn := auth.New(db, cfg.JWTSecret)
 	sbSvc := scoreboard.New(db, cfg.DataDir)
-	w := worker.New(db, box, sbSvc, cfg.DataDir)
+	w := worker.New(db, box, sbSvc, cfg.DataDir, cfg.DumpInsecureTLS, cfg.DumpAllowPrivate)
 
 	srv := handler.New(cfg, db, authn, box, sbSvc, w)
 	engine := srv.Build()

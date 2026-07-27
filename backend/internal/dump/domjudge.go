@@ -1,7 +1,6 @@
 package dump
 
 import (
-	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -9,23 +8,33 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
+
+	"cmsrank/internal/netutil"
 )
+
+// contestIDRe constrains the admin-supplied contest identifier to a safe set of
+// path-segment characters, preventing path traversal (e.g. "..", "/", "%2f")
+// from redirecting API requests to arbitrary endpoints.
+var contestIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 
 // DOMjudgeDumper fetches a DOMjudge contest scoreboard snapshot via the v4 API.
 type DOMjudgeDumper struct {
 	client *http.Client
 }
 
-// NewDOMjudgeDumper builds a DOMjudge dumper. TLS verification is kept on.
-func NewDOMjudgeDumper() *DOMjudgeDumper {
-	return &DOMjudgeDumper{client: &http.Client{
-		Timeout: 60 * time.Second,
-		Transport: &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-		},
-	}}
+// NewDOMjudgeDumper builds a DOMjudge dumper. TLS verification is on by
+// default; set insecureTLS for self-signed installs. The dialer blocks
+// loopback, link-local (cloud metadata) and private IP ranges unless
+// allowPrivate is set.
+func NewDOMjudgeDumper(insecureTLS, allowPrivate bool) *DOMjudgeDumper {
+	return &DOMjudgeDumper{client: netutil.NewClient(netutil.Options{
+		Timeout:      60 * time.Second,
+		InsecureTLS:  insecureTLS,
+		AllowPrivate: allowPrivate,
+	})}
 }
 
 // DOMjudgeConfig describes a DOMjudge source endpoint.
@@ -38,6 +47,9 @@ type DOMjudgeConfig struct {
 
 // Run fetches the contest snapshot into destDir as a set of JSON files.
 func (d *DOMjudgeDumper) Run(cfg DOMjudgeConfig, destDir string, log func(string, ...any)) error {
+	if !contestIDRe.MatchString(cfg.ContestID) {
+		return fmt.Errorf("invalid contest id %q (allowed: letters, digits, _ and -)", cfg.ContestID)
+	}
 	base := strings.TrimRight(cfg.APIBase, "/") + "/api/v4"
 	if err := os.MkdirAll(destDir, 0o755); err != nil {
 		return err
@@ -141,6 +153,9 @@ func (d *DOMjudgeDumper) resolveContestID(base, want, user, secret string) (stri
 func (d *DOMjudgeDumper) fetch(u, user, secret string) ([]byte, error) {
 	parsed, err := url.Parse(u)
 	if err != nil {
+		return nil, err
+	}
+	if err := netutil.CheckURL(parsed); err != nil {
 		return nil, err
 	}
 	req, err := http.NewRequest(http.MethodGet, parsed.String(), nil)
