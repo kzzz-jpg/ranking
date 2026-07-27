@@ -199,13 +199,11 @@ func (d *CMSDumper) fetchWithRetry(u string, log func(string, ...any)) ([]byte, 
 		resp, err := d.client.Do(req)
 		if err != nil {
 			lastErr = err
-			log("warning: request %d error for %s: %v", attempt, u, err)
 			continue
 		}
 		if resp.StatusCode != http.StatusOK {
 			resp.Body.Close()
 			lastErr = fmt.Errorf("status %d for %s", resp.StatusCode, u)
-			log("warning: %s", lastErr)
 			continue
 		}
 		body, err := io.ReadAll(resp.Body)
